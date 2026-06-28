@@ -6,7 +6,7 @@ region           = "us-ashburn-1"
 
 private_key_path = "/Users/abhishekpitale/Desktop/actual_budget/oci-key.pem"
 
-ssh_public_key   = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID79RbqH6gjPXgz1NVps/qnDPJJsPokvGm3d/pe25Ghw beelink-deploy"
+ssh_public_key   = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBlHbpUzQejiAm0Ux8xB9HLV02Th5TlUI4N5qvtRgQYC actual-budget"
 admin_ingress_cidr = "108.35.111.142/32"
 
 project_name          = "actual-budget"
