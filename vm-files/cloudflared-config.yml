@@ -1,0 +1,7 @@
+tunnel: 6c3b05c9-cb27-4b1f-a9d2-f0fefac39cc5
+credentials-file: /home/nonroot/.cloudflared/credentials.json
+
+ingress:
+  - hostname: budget.nirovia.xyz
+    service: http://actual_server:5006
+  - service: http_status:404

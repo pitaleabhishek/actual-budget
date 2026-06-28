@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actual Budget · Your Private Instance</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(135deg,#f5f7fa 0%,#e4e9f0 100%);color:#212529;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.wrap{display:flex;max-width:960px;width:100%;gap:32px;align-items:flex-start}
+@media(max-width:768px){.wrap{flex-direction:column-reverse;gap:24px}}
+.left{flex:1;background:#fff;border-radius:14px;padding:28px;box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.left h2{font-size:15px;color:#5d3fd3;margin-bottom:4px}
+.left p{font-size:13px;color:#6c757d;line-height:1.6;margin-bottom:2px}
+.left ol{font-size:13px;color:#495057;padding-left:18px;line-height:1.7}
+.left summary{font-size:14px;font-weight:600;color:#212529;cursor:pointer;padding:10px 0;border-bottom:1px solid #f1f3f5;list-style:none}
+.left summary::-webkit-details-marker{display:none}
+.left summary::before{content:'▸ ';color:#5d3fd3;font-size:12px}
+.left details[open] summary::before{content:'▾ '}
+.left details{padding:0}
+.left details .body{padding:8px 0 14px 16px}
+.right{flex:0 0 370px;background:#fff;border-radius:14px;padding:28px;box-shadow:0 1px 3px rgba(0,0,0,0.06);min-height:300px}
+@media(max-width:768px){.right{flex:0 0 auto;width:100%}}
+h1{font-size:20px;text-align:center;margin-bottom:8px}
+.sub{text-align:center;color:#6c757d;font-size:13px;margin-bottom:20px}
+label{display:block;font-size:12px;font-weight:600;color:#495057;margin-bottom:4px}
+input{width:100%;padding:10px 12px;border:1px solid #dee2e6;border-radius:8px;font-size:14px;outline:none;transition:border-color .15s}
+input:focus{border-color:#5d3fd3}
+.row{display:flex;gap:10px}
+.row .field{flex:1}
+button{width:100%;padding:12px;background:#5d3fd3;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-top:16px;transition:background .15s}
+button:hover{background:#4c32b0}
+button:disabled{opacity:0.5;cursor:not-allowed}
+.error{color:#c62828;font-size:12px;margin-top:6px;display:none}
+.step{display:flex;align-items:center;padding:8px 0;color:#adb5bd;font-size:13px;border-bottom:1px solid #f1f3f5}
+.step:last-child{border-bottom:0}
+.step .icon{width:20px;height:20px;border-radius:50%;margin-right:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;border:2px solid #dee2e6;color:#adb5bd}
+.step.done{color:#212529}
+.step.done .icon{border-color:#2e7d32;color:#2e7d32;background:#e8f5e9}
+.step.active{color:#212529}
+.step.active .icon{border-color:#5d3fd3;color:#5d3fd3;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.result{text-align:center;display:none}
+.result .box{background:#e8f5e9;border-radius:10px;padding:20px;margin-bottom:16px}
+.result .box .url{font-family:'SF Mono',Monaco,monospace;font-size:14px;word-break:break-all;color:#1b5e20;font-weight:600}
+.result .box .label{font-size:11px;color:#2e7d32;margin-bottom:6px}
+.result a{display:inline-block;padding:12px 24px;background:#5d3fd3;color:#fff;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600}
+.result a:hover{background:#4c32b0}
+.result .hint{font-size:12px;color:#6c757d;margin-top:12px}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid #5d3fd3;border-top-color:transparent;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-left:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="left">
+<h2>What is Actual Budget?</h2>
+<p>Open-source <a href="https://actualbudget.org/docs/getting-started/envelope-budgeting/" target="_blank">envelope budgeting</a>. Each person gets their own private, isolated instance on this server — no shared accounts, no data leakage.</p>
+
+<details open>
+<summary>Is my data private?</summary>
+<div class="body">
+<p>Yes. Your budget file is encrypted with <strong>your password</strong> before it ever leaves your browser. The server admin <strong>cannot</strong> read your transactions, balances, or bank details — even with direct database access. All that's visible from the outside: your name, your container's RAM usage, and whether it's running.</p>
+<p style="margin-top:6px">Your SimpleFIN bank sync token (if you choose to use it) is the <em>only</em> piece of data stored unencrypted on the server. It's a read-only token — it can fetch transactions but cannot move money.</p>
+</div>
+</details>
+
+<details>
+<summary>How this all works</summary>
+<div class="body">
+<p>When you click "Get Started", here's exactly what happens:</p>
+<ol style="margin-top:6px">
+<li>A <strong>Docker container</strong> is created just for you on an <strong>Oracle Cloud</strong> server (Always Free tier) — 64 MB RAM, fully isolated from everyone else</li>
+<li>A DNS record is created via <strong>Cloudflare</strong>, giving you your own subdomain</li>
+<li>Cloudflare's edge network provides <strong>SSL encryption</strong> (the padlock in your browser) and DDoS protection for free</li>
+<li><strong>Cloudflare Tunnel</strong> securely connects traffic from the internet to the server — no open ports, no exposed IPs</li>
+<li><strong>Caddy</strong> (a lightweight reverse proxy) routes your subdomain to your container — all in under 10 seconds</li>
+</ol>
+<p style="margin-top:6px">Your instance runs <a href="https://github.com/actualbudget/actual-server" target="_blank">actual-server</a>, the open-source server component of Actual Budget. Each instance has its own SQLite database and is completely sandboxed from other users.</p>
+</div>
+</details>
+
+<details>
+<summary>Connecting your bank (SimpleFIN)</summary>
+<div class="body">
+<p>Optional automatic bank sync via <strong>SimpleFIN Bridge</strong> ($1.50/month). It provides read-only access to your transactions — it cannot initiate transfers or move money.</p>
+<ol style="margin-top:6px">
+<li>Sign up at <a href="https://beta-bridge.simplefin.org" target="_blank">beta-bridge.simplefin.org</a></li>
+<li>Link your bank accounts there (uses MX as the underlying provider)</li>
+<li>Under <strong>Apps → New Connection</strong>, create a setup token</li>
+<li>In Actual Budget: <strong>+ Add account → Link with SimpleFIN → paste the token</strong></li>
+</ol>
+<p style="margin-top:6px"><strong>Important:</strong> do not open the token URL in your browser — it's single-use. Paste it directly into Actual Budget.</p>
+<p style="margin-top:6px">You can also skip this entirely and drag-and-drop your bank's CSV/OFX export into Actual — free and equally functional.</p>
+</div>
+</details>
+
+<details>
+<summary>Quick start guide</summary>
+<div class="body">
+<ol>
+<li>Visit your instance URL (shown after setup)</li>
+<li>Set a password — this is your encryption key</li>
+<li>Add your accounts (checking, savings, credit cards)</li>
+<li>Set up bank sync or import transactions</li>
+<li>Create categories and start budgeting</li>
+<li><strong>Enable encryption:</strong> bottom-left gear → <em>Settings</em> → <em>Encryption</em> → set your encryption password</li>
+</ol>
+<p style="margin-top:8px"><a href="https://actualbudget.org/docs/" target="_blank">Full documentation →</a></p>
+</div>
+</details>
+</div>
+
+<div class="right">
+<h1>Get Your Budget</h1>
+<p class="sub">Private, isolated, ready in seconds.</p>
+
+<form id="signup-form" onsubmit="return false">
+  <label for="name">Your Name</label>
+  <input type="text" id="name" placeholder="abhishek" required autocomplete="name">
+  <div class="error" id="error"></div>
+  <button type="submit" id="submit-btn">Get Started</button>
+</form>
+
+<div id="progress" style="display:none">
+  <h1>Setting up</h1>
+  <div id="steps"><div class="step active"><span class="icon">&#9702;</span><span>Starting setup<span class="spinner"></span></span></div></div>
+</div>
+
+<div class="result" id="result">
+  <div class="box">
+    <div class="label">Your instance is ready</div>
+    <div class="url" id="result-url"></div>
+  </div>
+  <a id="result-link" href="#">Open Budget</a>
+  <p class="hint">Bookmark this URL — you'll need it to log in.</p>
+</div>
+</div>
+
+</div>
+
+<script>
+var EMAIL,URL,seen=0;
+document.getElementById('signup-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=document.getElementById('name').value.trim();
+  if(!name)return;
+  if(!/^[A-Za-z][A-Za-z0-9 -]*[A-Za-z0-9]$/.test(name)){showError('Letters and numbers only, please.');return}
+  // Generate a fake internal email for status tracking
+  EMAIL=name.replace(/[^a-zA-Z0-9]/g,'').toLowerCase()+'@internal';
+  document.getElementById('signup-form').style.display='none';
+  document.getElementById('progress').style.display='block';
+  fetch('/provision',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'name='+encodeURIComponent(name)})
+    .then(function(r){if(r.ok)return r; throw new Error('fail')})
+    .then(function(){startPoll()})
+    .catch(function(){showProgressError('Something went wrong. Please try again.')})
+});
+
+function showError(msg){var e=document.getElementById('error');e.textContent=msg;e.style.display='block'}
+function showProgressError(msg){
+  document.getElementById('progress').style.display='block';
+  document.getElementById('signup-form').style.display='none';
+  var s=document.getElementById('steps');
+  s.innerHTML='<div class="step error"><span class="icon">!</span><span>'+msg+'</span></div>';
+}
+
+function startPoll(){
+  var renderIdx=0;
+  poll();
+  function poll(){
+    fetch('/provision-status?email='+encodeURIComponent(EMAIL))
+      .then(function(r){return r.json()})
+      .then(function(d){
+        if(d.error==='name_taken'){
+          document.getElementById('progress').style.display='none';
+          document.getElementById('signup-form').style.display='block';
+          showError('Name taken — try adding a middle initial.');
+          document.getElementById('submit-btn').disabled=false;
+          return
+        }
+        if(d.steps&&d.steps.length>renderIdx){
+          if(renderIdx===0)document.getElementById('steps').innerHTML='';
+          var st=document.getElementById('steps');
+          // Show all completed steps at once, then animate current
+          for(var i=renderIdx;i<d.steps.length;i++){
+            var s=document.createElement('div');
+            if(i<d.steps.length-1||d.done){
+              s.className='step done';
+              s.innerHTML='<span class="icon">&#10003;</span><span>'+d.steps[i]+'</span>';
+              st.appendChild(s);
+              renderIdx++;
+            }else{
+              s.className='step active';
+              s.innerHTML='<span class="icon">&#9702;</span><span>'+d.steps[i]+'<span class="spinner"></span></span>';
+              st.appendChild(s);
+              renderIdx++;
+            }
+          }
+        }
+        if(d.done&&d.url){
+          URL=d.url;
+          // Small delay so user sees last step
+          setTimeout(function(){
+            document.getElementById('progress').style.display='none';
+            document.getElementById('result-url').textContent=URL;
+            document.getElementById('result-link').href=URL;
+            document.getElementById('result').style.display='block';
+            document.getElementById('result').scrollIntoView({behavior:'smooth'});
+          },600);
+          return
+        }
+        setTimeout(poll,800)
+      }).catch(function(){setTimeout(poll,1500)})
+  }
+}
+</script>
+</body>
+</html>

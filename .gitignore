@@ -1,0 +1,24 @@
+# macOS
+.DS_Store
+
+# Oracle Cloud API key
+oci-key.pem
+
+# Actual Budget data (databases, TLS certs, migration state, budgets)
+data/
+
+# Terraform state (contains resource IDs)
+*.tfstate
+*.tfstate.backup
+
+# Terraform provider binaries
+.terraform/
+
+# Terraform variables with actual credentials
+terraform.tfvars
+
+# Environment files with secrets
+.env
+
+# Unrelated project
+oracle-api-node/

@@ -1,0 +1,14 @@
+services:
+  actual:
+    image: docker.io/actualbudget/actual-server:latest-alpine
+    container_name: __CONTAINER__
+    volumes:
+      - __DATA_DIR__:/data
+    mem_limit: __MEM_LIMIT__
+    networks:
+      - __NETWORK__
+    restart: unless-stopped
+
+networks:
+  __NETWORK__:
+    external: true

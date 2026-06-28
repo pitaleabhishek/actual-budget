@@ -1,0 +1,57 @@
+networks:
+  actual-net:
+    name: actual-net
+    driver: bridge
+
+services:
+  caddy:
+    image: caddy:alpine
+    container_name: actual-caddy
+    ports:
+      - '80:80'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./landing:/srv/landing:ro
+      - ./caddy-data:/data
+    networks:
+      - actual-net
+    restart: unless-stopped
+    healthcheck:
+      test: ['CMD', 'caddy', 'version']
+      interval: 30s
+      timeout: 5s
+
+  provision:
+    image: python:3.12-alpine
+    container_name: actual-provision
+    command: sh -c "apk add --no-cache docker-cli docker-cli-compose curl > /dev/null 2>&1 && exec python3 /app/provision-api.py"
+    volumes:
+      - ./scripts/provision-api.py:/app/provision-api.py:ro
+      - ./scripts/provision.sh:/app/provision.sh:ro
+      - ./users:/opt/actual-budget/users
+      - ./templates:/opt/actual-budget/templates:ro
+      - ./Caddyfile:/opt/actual-budget/Caddyfile
+      - /usr/local/bin/cloudflared:/usr/local/bin/cloudflared:ro
+      - /home/actual-budget/.cloudflared:/home/actual-budget/.cloudflared:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - HOME=/home/actual-budget
+      - SETUP_CODE=ineedabudget
+    networks:
+      - actual-net
+    restart: unless-stopped
+    depends_on:
+      - caddy
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: actual-cloudflared
+    command: tunnel --no-autoupdate run
+    volumes:
+      - ./cloudflared-credentials.json:/home/nonroot/.cloudflared/credentials.json:ro
+      - ./cloudflared-config.yml:/etc/cloudflared/config.yml:ro
+    networks:
+      - actual-net
+    restart: unless-stopped
+    depends_on:
+      - caddy

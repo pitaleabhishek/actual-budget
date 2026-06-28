@@ -1,0 +1,91 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+timezone: ${timezone}
+
+ssh_pwauth: false
+disable_root: true
+
+users:
+  - default
+  - name: ${deploy_user}
+    shell: /bin/bash
+    groups: [sudo, docker]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    lock_passwd: true
+
+packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - jq
+  - unzip
+  - ufw
+  - fail2ban
+  - unattended-upgrades
+
+write_files:
+  - path: /etc/apt/apt.conf.d/20auto-upgrades
+    permissions: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+
+  - path: /etc/docker/daemon.json
+    permissions: "0644"
+    content: |
+      {
+        "log-driver": "json-file",
+        "log-opts": {
+          "max-size": "10m",
+          "max-file": "5"
+        }
+      }
+
+  - path: /etc/systemd/system/actual-budget-docker-prune.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Actual Budget Docker housekeeping
+      After=docker.service
+      Requires=docker.service
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/bin/docker system prune --all --force --filter until=24h
+      ExecStart=/usr/bin/docker builder prune --all --force --filter until=24h
+
+  - path: /etc/systemd/system/actual-budget-docker-prune.timer
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=Run Actual Budget Docker housekeeping daily
+
+      [Timer]
+      OnCalendar=daily
+      Persistent=true
+
+      [Install]
+      WantedBy=timers.target
+
+runcmd:
+  - install -m 0755 -d /etc/apt/keyrings
+  - curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+  - chmod a+r /etc/apt/keyrings/docker.asc
+  - bash -lc 'echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo $VERSION_CODENAME) stable" > /etc/apt/sources.list.d/docker.list'
+  - apt-get update
+  - apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  - systemctl enable --now docker
+  - usermod -aG docker ${deploy_user}
+  - mkdir -p /opt/actual-budget/data
+  - chown -R ${deploy_user}:${deploy_user} /opt/actual-budget
+  - ufw --force reset
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow from ${admin_ingress_cidr} to any port 22 proto tcp
+  - ufw --force enable
+  - systemctl enable --now fail2ban
+  - systemctl daemon-reload
+  - systemctl enable --now actual-budget-docker-prune.timer
+
+final_message: "Actual Budget node bootstrap completed."

@@ -1,0 +1,15 @@
+{
+    auto_https disable_redirects
+    grace_period 1s
+}
+
+http://budget.nirovia.xyz {
+    basicauth {
+        budget GENERATED_VIA_CADDY_HASH_PASSWORD
+    }
+    handle /provision* {
+        reverse_proxy actual-provision:8080
+    }
+    root * /srv/landing
+    file_server
+}

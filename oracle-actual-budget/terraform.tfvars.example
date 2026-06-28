@@ -1,0 +1,29 @@
+tenancy_ocid     = "ocid1.tenancy.oc1..changeme"
+user_ocid        = "ocid1.user.oc1..changeme"
+compartment_ocid = "ocid1.tenancy.oc1..changeme"
+fingerprint      = "CHANGEME"
+region           = "us-ashburn-1"
+
+private_key_path = "/Users/abhishekpitale/Desktop/actual_budget/oci-key.pem"
+
+ssh_public_key   = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID79RbqH6gjPXgz1NVps/qnDPJJsPokvGm3d/pe25Ghw beelink-deploy"
+admin_ingress_cidr = "108.35.111.142/32"
+
+project_name          = "actual-budget"
+environment           = "prod"
+instance_display_name = "actual-budget-1"
+
+instance_shape     = "VM.Standard.A1.Flex"
+instance_ocpus     = 1
+instance_memory_gb = 6
+boot_volume_size_gb = 50
+
+vcn_cidr         = "10.77.0.0/16"
+subnet_cidr      = "10.77.10.0/24"
+vcn_dns_label    = "budgetvcn"
+subnet_dns_label = "budget"
+
+assign_public_ip = true
+
+deploy_user = "actual-budget"
+timezone    = "UTC"
